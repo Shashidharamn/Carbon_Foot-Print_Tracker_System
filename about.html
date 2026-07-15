@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>About — Benefits & Problems</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="extras.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Carbon Footprint Tracker</h1>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="index.html">Tracker</a>
+      <a href="tips.html">Tips</a>
+      <a href="about.html" class="active">About</a>
+      <a href="problems.html">Problems</a>
+
+    </nav>
+  </header>
+
+  <main class="container" style="grid-template-columns:1fr;">
+    <section class="card">
+      <h2>Why reduce CO₂? Benefits & Real Problems</h2>
+      <p class="lead">Reducing emissions helps health, economy and future generations. But there are obstacles — we present both clearly.</p>
+      <div class="about-grid">
+        <div class="about-left">
+          <div class="about-item">
+            <img alt="Clean air" src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?q=80&w=1200&auto=format&fit=crop" />
+            <h3>Health Benefits</h3>
+            <p>Lower pollution reduces respiratory illnesses and improves quality of life.</p>
+          </div>
+
+          <div class="about-item">
+            <img alt="Green jobs" src="https://images.unsplash.com/photo-1506765515384-028b60a970df?q=80&w=1200&auto=format&fit=crop" />
+            <h3>Economic Opportunities</h3>
+            <p>Renewable energy and efficiency create jobs and lower long-term costs.</p>
+          </div>
+        </div>
+
+        <div class="about-right">
+          <h3>Common Problems People Face</h3>
+          <div class="accordion">
+            <button class="accordion-btn">High upfront cost for clean tech</button>
+            <div class="accordion-panel">Solar panels, efficient appliances have initial costs — community programs and subsidies help.</div>
+
+            <button class="accordion-btn">Cultural food habits</button>
+            <div class="accordion-panel">Shifting diets takes time — try gradual changes like one veg meal/week.</div>
+
+            <button class="accordion-btn">Limited public transport</button>
+            <div class="accordion-panel">Advocate for better services, carpool, or plan errands to reduce trips.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Image Gallery — Real change</h2>
+      <div class="gallery">
+        <img class="gallery-item" loading="lazy" src="https://images.unsplash.com/photo-1509395176047-4a66953fd231?q=80&w=800&auto=format&fit=crop" alt="solar" />
+        <img class="gallery-item" loading="lazy" src="https://images.unsplash.com/photo-1516117172878-fd2c41f4a759?q=80&w=800&auto=format&fit=crop" alt="trees" />
+        <img class="gallery-item" loading="lazy" 
+src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=800&auto=format&fit=crop" 
+alt="community" />
+
+        <img class="gallery-item" loading="lazy" src="https://images.unsplash.com/photo-1528909514045-2fa4ac7a08ba?q=80&w=800&auto=format&fit=crop" alt="cycling" />
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Quick Stats</h2>
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-num" data-target="1200">0</div>
+          <div class="stat-label">Kg CO₂ reduced (demo)</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" data-target="85">0</div>
+          <div class="stat-label">Community actions</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" data-target="42">0</div>
+          <div class="stat-label">Trees planted</div>
+        </div>
+      </div>
+      <!-- Quick Stats Controls (place just below the stats-grid in about.html) -->
+<div style="margin-top:12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+  <button id="addActionBtn" class="small">+ Community action</button>
+  <button id="plantTreeBtn" class="small">🌳 Plant tree</button>
+  <button id="resetStatsBtn" class="small danger">Reset demo stats</button>
+  <div id="quickStatsNote" style="margin-left:8px;color:#4a5568;font-weight:600">Data stored locally</div>
+</div>
+
+    </section>
+  </main>
+
+  <footer class="footer">Learn. Act. Share.</footer>
+
+  <script src="extras.js" defer></script>
+</body>
+</html>

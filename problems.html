@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Community Problems — Carbon Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Local page styles */
+    .problems-hero{display:flex;gap:16px;align-items:center;padding:18px}
+    .problems-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    @media(max-width:920px){.problems-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:560px){.problems-grid{grid-template-columns:1fr}}
+    .problem-card img{width:100%;height:160px;object-fit:cover;border-radius:10px;display:block}
+    .problem-meta{display:flex;gap:8px;align-items:center;margin-top:8px}
+    .report-badge{background:#2c7a7b;color:#fff;padding:6px 8px;border-radius:8px;font-weight:800}
+    .reports-list{margin-top:12px;border-radius:10px;padding:12px;background:#fff;border:1px solid #eef2f7;max-height:360px;overflow:auto}
+    .report-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px;border-bottom:1px dashed #eef2f7}
+    .report-row:last-child{border-bottom:none}
+    .controls-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+    .muted-small{color:#64748b;font-weight:600}
+    .modal-content{max-width:520px}
+    .tag { font-weight:900; padding:6px 8px; border-radius:8px; background:#fff8f0; color:#6b2a1f; border:1px solid #fde2d4; }
+    .filter-btn { padding:8px 10px; border-radius:8px; border:1px solid #e6eef0; background:#fff; cursor:pointer; font-weight:800; }
+    .filter-btn.active { background:#2c7a7b; color:#fff; border-color:transparent; }
+    .search-input { padding:8px;border-radius:8px;border:1px solid #e6eef0; width:100%; max-width:320px; }
+    .small-icon { font-size:13px; padding:6px 8px; border-radius:8px; cursor:pointer; border:1px solid #e6eef0; background:#fff; }
+    .status-open { background:#fff8f0;color:#6b2a1f;padding:6px 8px;border-radius:8px;font-weight:900;border:1px solid #fde2d4; }
+    .status-resolved { background:#e6ffef;color:#1a7f3a;padding:6px 8px;border-radius:8px;font-weight:900;border:1px solid #cdeed9; }
+
+    /* ensure captions readable over images */
+    .tip-card { position: relative; overflow: hidden; }
+    .tip-card::after{
+      content:''; position:absolute; left:0; right:0; bottom:0; height:60px;
+      background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(0,0,0,0.12) 100%);
+      pointer-events:none;
+    }
+    .tip-card h3, .tip-card p { position: relative; z-index: 2; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Carbon Footprint Tracker</h1>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="tracker.html">Tracker</a>
+      <a href="tips.html">Tips</a>
+      <a href="problems.html" class="active">Problems</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main class="container" style="grid-template-columns:1fr;">
+    <section class="card">
+      <div class="problems-hero">
+        <div style="flex:1">
+          <h2>Community Problems — Report & Track</h2>
+          <p class="lead">Tap a problem card to see a short tip or submit a local report. All reports are stored on your device for demo and review.</p>
+
+          <div class="controls-row" style="margin-top:8px;">
+            <button id="exportReports" class="small">Export (CSV)</button>
+            <button id="clearReports" class="small danger">Clear All</button>
+
+            <div style="display:flex;gap:8px;align-items:center;margin-left:8px;">
+              <div id="openCount" class="report-badge" aria-live="polite">Open: 0</div>
+              <div id="resolvedCount" class="tag" style="margin-left:6px;">Resolved: 0</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;">
+            <div>
+              <button class="filter-btn active" data-filter="all">All</button>
+              <button class="filter-btn" data-filter="air">Air</button>
+              <button class="filter-btn" data-filter="crop">Crop</button>
+              <button class="filter-btn" data-filter="waste">Waste</button>
+              <button class="filter-btn" data-filter="cooking">Cooking</button>
+              <button class="filter-btn" data-filter="traffic">Traffic</button>
+              <button class="filter-btn" data-filter="heat">Weather</button>
+            </div>
+
+            <input id="searchInputTop" class="search-input" placeholder="Search location or notes (top)" />
+            <button id="resetFilters" class="small-icon" title="Reset filters">Reset</button>
+          </div>
+        </div>
+
+        <div style="width:320px" class="hero-image">
+          <img loading="lazy" alt="Community action"
+               src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1200&auto=format&fit=crop"
+               onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;600&quot; height=&quot;360&quot;><rect width=&quot;100%&quot; height=&quot;100%&quot; fill=&quot;%23e6eef0&quot;/><text x=&quot;50%&quot; y=&quot;50%&quot; fill=&quot;%23666&quot; font-size=&quot;18&quot; dominant-baseline=&quot;middle&quot; text-anchor=&quot;middle&quot;>Image not available</text></svg>';"
+               style="width:100%;border-radius:10px;object-fit:cover" />
+        </div>
+      </div>
+
+      <div class="problems-grid" id="problemsGrid">
+        <!-- Realistic images chosen specifically for each problem -->
+
+        <!-- Air pollution -->
+        <article class="tip-card problem-card" data-probid="air">
+          <img loading="lazy" alt="Air pollution — dense smog over city"
+               src="https://images.unsplash.com/photo-1541516160076-55e6d4c8f9b6?q=80&w=1200&auto=format&fit=crop"
+               onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%%22http://www.w3.org/2000/svg%%22 width=400 height=250><rect width=100% height=100% fill=%%22%23e6eef0%%22/></svg>';">
+          <h3>Air pollution</h3>
+          <p class="muted-small">Visible smoke or haze from vehicles, industries or burning.</p>
+          <div class="problem-meta">
+            <div class="status-open">High</div>
+            <div style="flex:1;font-weight:700">Tip: Avoid outdoor exercise during heavy haze; wear a mask if needed.</div>
+            <button class="small report-btn">Report</button>
+          </div>
+        </article>
+
+        <!-- Crop-residue burning -->
+        <article class="tip-card problem-card" data-probid="crop">
+          <img loading="lazy" alt="Crop residue burning — fields burning"
+               src="https://images.unsplash.com/photo-1503437313881-503a91226422?q=80&w=1200&auto=format&fit=crop"
+               onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%%22http://www.w3.org/2000/svg%%22 width=400 height=250><rect width=100% height=100% fill=%%22%23e6eef0%%22/></svg>';">
+          <h3>Crop-residue burning</h3>
+          <p class="muted-small">Open burning of stubble reduces air quality across regions.</p>
+          <div class="problem-meta">
+            <div class="status-open">Very High</div>
+            <div style="flex:1;font-weight:700">Tip: Report hotspots to local authorities for action.</div>
+            <button class="small report-btn">Report</button>
+          </div>
+        </article>
+
+        <!-- Open dumping -->
+        <article class="tip-card problem-card" data-probid="waste">
+          <img loading="lazy" alt="Open dumping — garbage heap and litter"
+               src="https://images.unsplash.com/photo-1523264756067-2c6c3d2f2b2b?q=80&w=1200&auto=format&fit=crop"
+               onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%%22http://www.w3.org/2000/svg%%22 width=400 height=250><rect width=100% height=100% fill=%%22%23e6eef0%%22/></svg>';">
+          <h3>Open dumping</h3>
+          <p class="muted-small">Overflowing garbage sites and scattered plastic cause local problems.</p>
+          <div class="problem-meta">
+            <div class="status-open">Medium</div>
+            <div style="flex:1;font-weight:700">Tip: Segregate waste and report missed collections to local services.</div>
+            <button class="small report-btn">Report</button>
+          </div>
+        </article>
+
+        <!-- Cooking smoke -->
+        <article class="tip-card problem-card" data-probid="cooking">
+          <img loading="lazy" alt="Cooking smoke — indoor stove smoke"
+               src="https://images.unsplash.com/photo-1517242025875-6c1e1b7f6b8f?q=80&w=1200&auto=format&fit=crop"
+               onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%%22http://www.w3.org/2000/svg%%22 width=400 height=250><rect width=100% height=100% fill=%%22%23e6eef0%%22/></svg>';">
+          <h3>Cooking smoke</h3>
+          <p class="muted-small">Smoke inside homes from traditional fuels can affect health.</p>
+          <div class="problem-meta">
+            <div class="status-open">Medium</div>
+            <div style="flex:1;font-weight:700">Tip: Use cleaner fuel or improved cookstove to reduce indoor smoke.</div>
+            <button class="small report-btn">Report</button>
+          </div>
+        </article>
+
+        <!-- Traffic congestion -->
+        <article class="tip-card problem-card" data-probid="traffic">
+          <img loading="lazy" alt="Traffic congestion — busy road with vehicles and smog"
+               src="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=1200&auto=format&fit=crop"
+               onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%%22http://www.w3.org/2000/svg%%22 width=400 height=250><rect width=100% height=100% fill=%%22%23e6eef0%%22/></svg>';">
+          <h3>Traffic congestion</h3>
+          <p class="muted-small">Long idling increases emissions and wastes time.</p>
+          <div class="problem-meta">
+            <div class="status-open">Medium</div>
+            <div style="flex:1;font-weight:700">Tip: Share rides, avoid peak hours, consider public transport.</div>
+            <button class="small report-btn">Report</button>
+          </div>
+        </article>
+
+        <!-- Heatwaves & floods -->
+        <article class="tip-card problem-card" data-probid="heat">
+          <img loading="lazy" alt="Heatwaves and floods — cracked earth wet roads"
+               src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200&auto=format&fit=crop"
+               onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%%22http://www.w3.org/2000/svg%%22 width=400 height=250><rect width=100% height=100% fill=%%22%23e6eef0%%22/></svg>';">
+          <h3>Heatwaves & floods</h3>
+          <p class="muted-small">Extreme weather events harm health and livelihoods.</p>
+          <div class="problem-meta">
+            <div class="status-open">High</div>
+            <div style="flex:1;font-weight:700">Tip: Avoid outdoor work during peak heat and help vulnerable people.</div>
+            <button class="small report-btn">Report</button>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Reports list + search -->
+      <div style="margin-top:14px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+        <div style="flex:1">
+          <div style="font-weight:800;margin-bottom:8px">Community reports</div>
+          <div class="reports-list" id="reportsList" aria-live="polite">
+            <div id="reportsRows">No reports yet.</div>
+          </div>
+        </div>
+
+        <div style="width:320px">
+          <div style="font-weight:800;margin-bottom:8px">Search & Filters</div>
+          <input id="searchInput" class="search-input" placeholder="Search location or notes (sidebar)" />
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="filterOpen" class="small">Show Open</button>
+            <button id="filterResolved" class="small">Show Resolved</button>
+            <button id="filterAll" class="small">Show All</button>
+          </div>
+
+          <div style="margin-top:12px;font-weight:800">Quick actions</div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button id="markAllResolved" class="small">Mark all Open → Resolved</button>
+            <button id="deleteAllResolved" class="small danger">Delete all Resolved</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal (report) -->
+  <div id="problemModal" class="modal" aria-hidden="true">
+    <div class="modal-content card" role="dialog" aria-modal="true" aria-labelledby="problemModalTitle">
+      <button id="closeProblemModal" class="modal-close">✕</button>
+      <h3 id="problemModalTitle">Report a problem</h3>
+      <p id="modalProblemName" style="font-weight:800;margin-bottom:8px"></p>
+
+      <label for="reportLocation">Location (village / city)</label>
+      <input id="reportLocation" placeholder="e.g. Mysuru" />
+
+      <label for="reportNotes">Notes (short)</label>
+      <textarea id="reportNotes" rows="3" placeholder="Describe what you saw..."></textarea>
+
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button id="submitReportBtn" class="btn">Submit Report</button>
+        <button id="dismissReportBtn" class="small secondary-btn">Cancel</button>
+      </div>
+      <div id="reportSaved" style="display:none;margin-top:8px;color:green;font-weight:800">Saved — thank you!</div>
+    </div>
+  </div>
+
+  <footer style="text-align:center;padding:12px;color:#718096">© Your Team — Community Reports</footer>
+
+  <script>
+  (function(){
+    // Elements
+    const reportButtons = document.querySelectorAll('.problem-card .report-btn');
+    const problemModal = document.getElementById('problemModal');
+    const closeProblemModal = document.getElementById('closeProblemModal');
+    const submitReportBtn = document.getElementById('submitReportBtn');
+    const dismissReportBtn = document.getElementById('dismissReportBtn');
+    const modalProblemName = document.getElementById('modalProblemName');
+    const reportLocation = document.getElementById('reportLocation');
+    const reportNotes = document.getElementById('reportNotes');
+    const reportSaved = document.getElementById('reportSaved');
+    const reportsRows = document.getElementById('reportsRows');
+
+    const exportBtn = document.getElementById('exportReports');
+    const clearBtn = document.getElementById('clearReports');
+    const openCountEl = document.getElementById('openCount');
+    const resolvedCountEl = document.getElementById('resolvedCount');
+    const searchInputTop = document.getElementById('searchInputTop');
+    const searchInput = document.getElementById('searchInput');
+
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const resetFiltersBtn = document.getElementById('resetFilters');
+    const filterOpen = document.getElementById('filterOpen');
+    const filterResolved = document.getElementById('filterResolved');
+    const filterAll = document.getElementById('filterAll');
+    const markAllResolvedBtn = document.getElementById('markAllResolved');
+    const deleteAllResolvedBtn = document.getElementById('deleteAllResolved');
+
+    // storage
+    const STORAGE_KEY = 'communityReports_v2';
+    function loadReports(){ return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+    function saveReports(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); renderReports(); updateCounts(); }
+
+    // view state
+    let viewFilter = { type: 'all', q: '' };
+
+    // Helpers
+    function nowStr(){ return new Date().toLocaleString(); }
+    function uid(){ return 'r_' + Date.now() + '_' + Math.floor(Math.random()*9999); }
+
+    // Open modal with problem
+    let currentProblemId = null;
+    reportButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('.problem-card');
+        const pid = card.getAttribute('data-probid') || 'unknown';
+        currentProblemId = pid;
+        const title = card.querySelector('h3') ? card.querySelector('h3').innerText : pid;
+        modalProblemName.textContent = title;
+        reportLocation.value = ''; reportNotes.value = ''; reportSaved.style.display = 'none';
+        problemModal.setAttribute('aria-hidden','false');
+        setTimeout(()=> reportLocation.focus(), 80);
+      });
+    });
+
+    // Close modal handlers
+    if(closeProblemModal) closeProblemModal.addEventListener('click', ()=> problemModal.setAttribute('aria-hidden','true'));
+    if(dismissReportBtn) dismissReportBtn.addEventListener('click', ()=> problemModal.setAttribute('aria-hidden','true'));
+    problemModal.addEventListener('click', (e)=> { if(e.target === problemModal) problemModal.setAttribute('aria-hidden','true'); });
+
+    // Submit report
+    if(submitReportBtn) submitReportBtn.addEventListener('click', ()=>{
+      const loc = (reportLocation.value || '').trim();
+      const notes = (reportNotes.value || '').trim();
+      if(!loc){ alert('Please enter a location (village/city).'); reportLocation.focus(); return; }
+      const arr = loadReports();
+      arr.unshift({
+        id: uid(),
+        problemId: currentProblemId,
+        problemName: modalProblemName.textContent || currentProblemId,
+        location: loc,
+        notes: notes,
+        time: nowStr(),
+        resolved: false
+      });
+      saveReports(arr);
+      reportSaved.style.display = 'block';
+      setTimeout(()=> { problemModal.setAttribute('aria-hidden','true'); reportSaved.style.display='none'; }, 700);
+    });
+
+    // Render reports (with filter & search)
+    function renderReports(){
+      const all = loadReports();
+      const q = (viewFilter.q || '').toLowerCase();
+      let filtered = all.filter(r => {
+        if(viewFilter.type && viewFilter.type !== 'all'){
+          if(viewFilter.type === 'open' && r.resolved) return false;
+          if(viewFilter.type === 'resolved' && !r.resolved) return false;
+          if(['air','crop','waste','cooking','traffic','heat'].includes(viewFilter.type) && r.problemId !== viewFilter.type) return false;
+        }
+        if(q){
+          if((r.location||'').toLowerCase().includes(q)) return true;
+          if((r.notes||'').toLowerCase().includes(q)) return true;
+          if((r.problemName||'').toLowerCase().includes(q)) return true;
+          return false;
+        }
+        return true;
+      });
+
+      if(!filtered.length){
+        reportsRows.innerHTML = '<div style="color:#64748b;padding:10px">No reports match the current filters.</div>';
+        return;
+      }
+
+      reportsRows.innerHTML = '';
+      filtered.forEach(rep=>{
+        const row = document.createElement('div');
+        row.className = 'report-row';
+        row.innerHTML = `
+          <div style="min-width:0">
+            <div style="font-weight:800">${rep.problemName} • <span style="font-weight:700;color:#4a5568">${rep.location}</span></div>
+            <div style="font-size:13px;color:#556;margin-top:6px">${rep.notes || ''}</div>
+            <div style="font-size:12px;color:#889;margin-top:6px">${rep.time}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="${rep.resolved ? 'status-resolved' : 'status-open'}">${rep.resolved ? 'Resolved' : 'Open'}</div>
+            <button class="small" data-action="toggle" data-id="${rep.id}">${rep.resolved ? 'Mark Open' : 'Resolve'}</button>
+            <button class="small danger" data-action="delete" data-id="${rep.id}">Delete</button>
+          </div>
+        `;
+        reportsRows.appendChild(row);
+      });
+
+      // wire buttons
+      reportsRows.querySelectorAll('button[data-action]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const id = btn.getAttribute('data-id');
+          const act = btn.getAttribute('data-action');
+          if(act === 'delete'){
+            if(!confirm('Delete this report?')) return;
+            let cur = loadReports();
+            cur = cur.filter(x => x.id !== id);
+            saveReports(cur);
+          } else if(act === 'toggle'){
+            let cur = loadReports();
+            cur = cur.map(x => x.id === id ? {...x, resolved: !x.resolved } : x);
+            saveReports(cur);
+          }
+        });
+      });
+    }
+
+    // Update open/resolved counts
+    function updateCounts(){
+      const all = loadReports();
+      const open = all.filter(r => !r.resolved).length;
+      const resolved = all.filter(r => r.resolved).length;
+      openCountEl.textContent = 'Open: ' + open;
+      resolvedCountEl.textContent = 'Resolved: ' + resolved;
+    }
+
+    // Export CSV
+    if(exportBtn) exportBtn.addEventListener('click', ()=>{
+      const arr = loadReports();
+      if(!arr.length){ alert('No reports to export'); return; }
+      let csv = 'id,problemName,location,notes,time,resolved\n';
+      arr.slice().forEach(r=>{
+        csv += `"${r.id}","${r.problemName.replace(/"/g,'""')}","${r.location.replace(/"/g,'""')}","${(r.notes||'').replace(/"/g,'""')}","${r.time}",${r.resolved}\n`;
+      });
+      const blob = new Blob([csv], {type:'text/csv'}); const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'community_reports.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // Clear all
+    if(clearBtn) clearBtn.addEventListener('click', ()=>{
+      if(!confirm('Clear all saved reports?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderReports(); updateCounts();
+    });
+
+    // Filters (top cards)
+    filterButtons.forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        filterButtons.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.getAttribute('data-filter');
+        viewFilter.type = f === 'all' ? 'all' : f;
+        renderReports();
+      });
+    });
+
+    // Reset filters
+    if(resetFiltersBtn) resetFiltersBtn.addEventListener('click', ()=>{
+      viewFilter = { type:'all', q:'' };
+      if(searchInputTop) searchInputTop.value = '';
+      if(searchInput) searchInput.value = '';
+      filterButtons.forEach(b=>b.classList.remove('active'));
+      const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
+      if(allBtn) allBtn.classList.add('active');
+      renderReports(); updateCounts();
+    });
+
+    // Side filter buttons
+    if(filterOpen) filterOpen.addEventListener('click', ()=>{ viewFilter.type = 'open'; renderReports(); });
+    if(filterResolved) filterResolved.addEventListener('click', ()=>{ viewFilter.type = 'resolved'; renderReports(); });
+    if(filterAll) filterAll.addEventListener('click', ()=>{ viewFilter.type = 'all'; renderReports(); });
+
+    // Search inputs (debounced)
+    function debounce(fn, wait=220){ let t; return function(...args){ clearTimeout(t); t=setTimeout(()=>fn.apply(this,args), wait); }; }
+    const doSearch = debounce((q)=>{
+      viewFilter.q = q || '';
+      renderReports();
+    }, 200);
+
+    if(searchInputTop) searchInputTop.addEventListener('input', (e)=> doSearch(e.target.value));
+    if(searchInput) searchInput.addEventListener('input', (e)=> doSearch(e.target.value));
+
+    // Mark all open as resolved
+    if(markAllResolvedBtn) markAllResolvedBtn.addEventListener('click', ()=>{
+      if(!confirm('Mark all open reports as resolved?')) return;
+      let cur = loadReports().map(r => r.resolved ? r : {...r, resolved:true});
+      saveReports(cur);
+    });
+
+    // Delete all resolved
+    if(deleteAllResolvedBtn) deleteAllResolvedBtn.addEventListener('click', ()=>{
+      if(!confirm('Delete all resolved reports?')) return;
+      let cur = loadReports().filter(r => !r.resolved);
+      saveReports(cur);
+    });
+
+    // Initialize view
+    renderReports(); updateCounts();
+
+    // Watch storage changes (other tabs)
+    window.addEventListener('storage', (e)=>{ if(e.key === STORAGE_KEY) { renderReports(); updateCounts(); } });
+
+  })();
+  </script>
+</body>
+</html>

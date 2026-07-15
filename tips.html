@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tips — Reduce CO₂</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="extras.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Carbon Footprint Tracker</h1>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="index.html">Tracker</a>
+      <a href="tips.html" class="active">Tips</a>
+      <a href="about.html">About</a>
+      <a href="problems.html">Problems</a>
+
+    </nav>
+  </header>
+
+  <main class="container" style="grid-template-columns:1fr;">
+    <!-- Hero -->
+    <section class="card hero-card">
+      <div class="hero-left">
+        <h2>Practical Ways to Reduce CO₂ — Simple Actions, Big Impact</h2>
+        <p class="lead">Every small change counts. Try 1 new tip this week and see the difference in your tracker.</p>
+        <div class="hero-cta">
+          <a class="btn" href="index.html">Open Tracker</a>
+          <button id="shareTipBtn" class="btn ghost">Share a Tip</button>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img loading="lazy" alt="Solar panels and green roof" src="https://images.unsplash.com/photo-1509395176047-4a66953fd231?q=80&w=1200&auto=format&fit=crop" />
+      </div>
+    </section>
+
+    <!-- Animated tip cards -->
+    <section class="card">
+      <h2>Top 6 Easy Tips</h2>
+      <div class="tips-grid">
+        <article class="tip-card" data-tip="Switch to LED bulbs">
+          <img alt="LED bulb" src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=900&auto=format&fit=crop" />
+          <h3>Save Electricity</h3>
+          <p>Swap incandescent bulbs for LED, turn off standby devices and use a smart power strip.</p>
+          <div class="tip-badge">~0.5 kg/day</div>
+        </article>
+
+        <article class="tip-card" data-tip="Use public transport">
+          <img alt="Public bus" src="https://images.unsplash.com/photo-1504215680853-026ed2a45def?q=80&w=900&auto=format&fit=crop" />
+          <h3>Smart Travel</h3>
+          <p>Carpool, use public transit or cycle for short trips — and combine errands.</p>
+          <div class="tip-badge">~1.2 kg/trip</div>
+        </article>
+
+        <article class="tip-card" data-tip="Compost organic waste">
+          <img alt="Compost" src="https://images.unsplash.com/photo-1453227588063-bb302b62f50b?q=80&w=900&auto=format&fit=crop" />
+          <h3>Reduce Waste</h3>
+          <p>Compost food scraps and recycle plastic and paper. Avoid single-use packaging.</p>
+          <div class="tip-badge">~0.3 kg/day</div>
+        </article>
+
+        <article class="tip-card" data-tip="Eat plant-forward meals">
+          <img alt="Vegetarian meal" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=900&auto=format&fit=crop" />
+          <h3>Eat Smarter</h3>
+          <p>Reduce meat servings — try ‘meatless Monday’ or one vegetarian meal a day.</p>
+          <div class="tip-badge">~2.5 kg/serving</div>
+        </article>
+
+        <article class="tip-card" data-tip="Dry clothes outdoors">
+          <img alt="Clothes drying" src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?q=80&w=900&auto=format&fit=crop" />
+          <h3>Low-Energy Habits</h3>
+          <p>Air-dry clothes when possible and run full loads on washing machines.</p>
+          <div class="tip-badge">~0.4 kg/load</div>
+        </article>
+
+        <article class="tip-card" data-tip="Plant trees locally">
+          <img alt="Tree planting" src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?q=80&w=900&auto=format&fit=crop" />
+          <h3>Offset & Restore</h3>
+          <p>Plant trees or support verified reforestation to offset emissions you can’t avoid.</p>
+          <div class="tip-badge">~20 kg/tree/year</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive checklist & small impact slider -->
+    <section class="card">
+      <h2>Try these this week</h2>
+      <div class="checklist-grid">
+        <div class="checklist">
+          <label><input type="checkbox" class="act-check" data-impact="0.5"> Swap to LED bulbs</label>
+          <label><input type="checkbox" class="act-check" data-impact="1.2"> Use public transport at least once</label>
+          <label><input type="checkbox" class="act-check" data-impact="2.5"> Eat a vegetarian meal</label>
+          <label><input type="checkbox" class="act-check" data-impact="0.3"> Start composting</label>
+          <label><input type="checkbox" class="act-check" data-impact="0.4"> Air-dry clothes</label>
+        </div>
+
+        <div class="impact-card">
+          <h3>Estimated weekly CO₂ saved</h3>
+          <div id="impactTotal" class="impact-total">0.00 kg</div>
+
+          <label for="habitSlider">Try a habit intensity</label>
+          <input id="habitSlider" type="range" min="1" max="7" value="3" />
+
+          <div style="margin-top:8px;">
+            <button id="applyTips" class="btn">Apply to Tracker</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- share tip modal (hidden) -->
+    <div id="shareModal" class="modal" aria-hidden="true">
+      <div class="modal-content">
+        <button id="closeShare" class="modal-close">✕</button>
+        <h3>Share a quick tip</h3>
+        <textarea id="shareText" rows="4" placeholder="Type a short, simple tip e.g. 'Dry clothes outside'"></textarea>
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <button id="saveShare" class="btn">Save Tip</button>
+          <button id="copyShare" class="btn ghost">Copy Text</button>
+        </div>
+        <div id="shareSaved" style="margin-top:10px;color:green;display:none">Saved to local tips!</div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">Small changes → big impact. Try it today.</footer>
+
+  <script src="extras.js" defer></script>
+  <!-- Share Tip Modal -->
+<div id="shareModal" class="modal" aria-hidden="true">
+  <div class="modal-content">
+    <button id="closeShare" class="modal-close">✕</button>
+
+    <h3>Share a Quick Tip</h3>
+    <textarea id="shareText" rows="4" placeholder="Type a tip..."></textarea>
+
+    <div style="margin-top:10px; display:flex; gap:8px;">
+      <button id="saveShare" class="btn">Save Tip</button>
+      <button id="copyShare" class="btn ghost">Copy Text</button>
+    </div>
+
+    <div id="shareSaved" style="margin-top:10px; color:green; display:none;">
+      Saved to your tips!
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Carbon Footprint Tracker — Home</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Carbon Footprint Tracker</h1>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="index.html" class="active">Home</a>
+      <a id="openTrackerLink" class="btn" href="tracker.html">Open Tracker</a>
+      <a href="tips.html">Tips</a>
+      <a href="about.html">About</a>
+      <a href="problems.html">Problems</a>
+
+    </nav>
+  </header>
+
+  <main class="container" style="grid-template-columns:1fr; gap:18px;">
+    <!-- HERO -->
+    <section class="card hero-card" aria-labelledby="heroTitle">
+      <div class="hero-left">
+        <h2 id="heroTitle">Track your carbon. Simple. Visual. Local.</h2>
+        <p class="lead">A friendly, offline-capable carbon footprint tracker for everyone — students, teachers, communities. Enter 4 simple values and the app shows you where to act.</p>
+
+        <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap">
+          <a id="openTrackerBtn" class="btn" href="tracker.html">Open Tracker</a>
+          <a class="btn ghost" href="tips.html">See Tips</a>
+          <button id="demoBtn" class="btn muted">Load demo data → Open Tracker</button>
+        </div>
+
+        <div style="margin-top:18px;color:#4a5568;font-weight:700;">
+          <span style="display:inline-block;margin-right:10px">🚩 Works offline</span>
+          <span style="display:inline-block;margin-right:10px">🌱 Easy for low literacy</span>
+          <span style="display:inline-block">📊 Weekly reports</span>
+        </div>
+      </div>
+
+      <div class="hero-image">
+        <img loading="lazy" alt="Solar panels and community"
+             src="https://images.unsplash.com/photo-1509395176047-4a66953fd231?q=80&w=1200&auto=format&fit=crop"
+             onerror="this.onerror=null;this.src='data:image/svg+xml;charset=utf-8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22350%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23e6eef0%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23666%22 font-size=%2220%22>Image not available</text></svg>';"
+             style="width:100%;border-radius:10px;object-fit:cover;" />
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="card" aria-labelledby="featuresTitle">
+      <h2 id="featuresTitle">What it does</h2>
+
+      <div class="tips-grid" style="margin-top:12px; grid-template-columns:repeat(3,1fr);">
+        <article class="tip-card">
+          <img loading="lazy" alt="Simple inputs"
+               src="https://images.unsplash.com/photo-1523475496153-3d6cc36f0a6b?q=80&w=900&auto=format&fit=crop"
+               onerror="this.onerror=null;this.src='data:image/svg+xml;charset=utf-8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22250%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23e6eef0%22/></svg>';"
+               style="width:100%;height:140px;object-fit:cover;border-radius:8px;" />
+          <h3>Simple inputs</h3>
+          <p>Enter electricity, travel, waste and food servings — that’s it.</p>
+          <div class="tip-badge">4 inputs</div>
+        </article>
+
+        <article class="tip-card">
+          <img loading="lazy" alt="Visual feedback"
+               src="https://images.unsplash.com/photo-1509395176047-4a66953fd231?q=80&w=900&auto=format&fit=crop"
+               onerror="this.onerror=null;this.src='data:image/svg+xml;charset=utf-8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22250%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23e6eef0%22/></svg>';"
+               style="width:100%;height:140px;object-fit:cover;border-radius:8px;" />
+          <h3>Visual feedback</h3>
+          <p>Colour bands, emoji and simple labels — perfect for any audience.</p>
+          <div class="tip-badge">Easy to read</div>
+        </article>
+
+        <article class="tip-card">
+          <img loading="lazy" alt="Offline persistence"
+               src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=900&auto=format&fit=crop"
+               onerror="this.onerror=null;this.src='data:image/svg+xml;charset=utf-8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22250%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23e6eef0%22/></svg>';"
+               style="width:100%;height:140px;object-fit:cover;border-radius:8px;" />
+          <h3>Offline & local</h3>
+          <p>Everything is stored in your browser (localStorage) — works without internet.</p>
+          <div class="tip-badge">Offline-ready</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- QUICK DEMO / HOW IT HELPS -->
+    <section class="card" aria-labelledby="howTitle">
+      <h2 id="howTitle">How this helps (for teachers & communities)</h2>
+      <ul style="margin-top:10px;color:#334;line-height:1.6;">
+        <li><strong>Educators:</strong> Use weekly reports to show students impact of habits.</li>
+        <li><strong>Community leaders:</strong> Track local actions and demonstrate savings.</li>
+        <li><strong>Anyone:</strong> Understand which activity contributes most and get actionable tips.</li>
+      </ul>
+
+      <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap">
+        <button id="demoLoad" class="small">One-click demo (seed 7 days)</button>
+        <button id="clearDemo" class="small danger">Clear demo data</button>
+        <div style="color:#556;font-weight:700;margin-left:8px">Demo data stored locally</div>
+      </div>
+    </section>
+
+    <!-- FOOTER CARD with quick links -->
+    <section class="card" style="text-align:center">
+      <h2>Ready to go</h2>
+      <p class="muted-note">Open the tracker to start logging — judges love a quick demo.</p>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap">
+        <a class="btn" href="tracker.html">Open Tracker</a>
+        <a class="btn ghost" href="tips.html">See Tips</a>
+        <a class="btn ghost" href="about.html">About</a>
+      </div>
+      <div style="margin-top:12px;color:#718096;font-size:13px">Made for Thinkathon — offline friendly & easy to use</div>
+    </section>
+  </main>
+
+  <footer style="text-align:center;padding:12px;color:#718096">© Your Team — Carbon Footprint Tracker</footer>
+
+  <!-- demo / navigation script -->
+  <script>
+    // Ensure the "Open Tracker" anchor works and demo seeding is available
+    document.addEventListener('DOMContentLoaded', () => {
+      const demoBtn = document.getElementById('demoBtn');
+      const demoLoad = document.getElementById('demoLoad');
+      const clearDemo = document.getElementById('clearDemo');
+      const openLink = document.getElementById('openTrackerLink') || document.getElementById('openTrackerBtn');
+
+      function seedDemo(){
+        const sample = [
+          { date: new Date().toLocaleString(), electricity:4.07, travel:2.1, waste:2, food:5, total:19.67},
+          { date: new Date(Date.now()-86400000).toLocaleString(), electricity:2.5, travel:3, waste:1, food:2, total:8.52},
+          { date: new Date(Date.now()-2*86400000).toLocaleString(), electricity:8.5, travel:60, waste:3, food:10, total:51.23},
+          { date: new Date(Date.now()-3*86400000).toLocaleString(), electricity:3, travel:12, waste:1.5, food:1, total:8.11},
+          { date: new Date(Date.now()-4*86400000).toLocaleString(), electricity:1.2, travel:0, waste:0.5, food:0, total:1.02},
+          { date: new Date(Date.now()-5*86400000).toLocaleString(), electricity:5, travel:18, waste:2.2, food:3, total:14.9},
+          { date: new Date(Date.now()-6*86400000).toLocaleString(), electricity:0.5, travel:0.5, waste:0.2, food:0, total:0.65}
+        ];
+        localStorage.setItem('carbonLogs', JSON.stringify(sample));
+        localStorage.setItem('carbonMeta', JSON.stringify({streak:0,bestStreak:0}));
+        localStorage.setItem('userTips', JSON.stringify([{text:'Try cycling for short trips',date:new Date().toISOString()}]));
+        localStorage.setItem('treesPlanted', '5');
+        localStorage.setItem('monthlyGoal', '20');
+      }
+
+      if(demoBtn){
+        demoBtn.addEventListener('click', () => {
+          seedDemo();
+          setTimeout(()=> window.location.href = 'tracker.html', 250);
+        });
+      }
+      if(demoLoad){
+        demoLoad.addEventListener('click', () => { seedDemo(); alert('Demo data added. Open Tracker to view.'); });
+      }
+      if(clearDemo){
+        clearDemo.addEventListener('click', () => {
+          if(!confirm('Clear all demo and app data from localStorage?')) return;
+          localStorage.removeItem('carbonLogs');
+          localStorage.removeItem('carbonMeta');
+          localStorage.removeItem('monthlyGoal');
+          localStorage.removeItem('userTips');
+          localStorage.removeItem('treesPlanted');
+          alert('Demo data cleared.');
+        });
+      }
+
+      // fallback: ensure openTracker link navigates in case default is blocked
+      if(openLink){
+        openLink.addEventListener('click', (e)=>{
+          setTimeout(()=>{
+            if(location.pathname.indexOf('tracker') === -1) location.href = 'tracker.html';
+          }, 50);
+        });
+      }
+    });
+  </script>
+
+  <!-- extras.js (optional enhancements) -->
+  <script src="extras.js" defer></script>
+</body>
+</html>

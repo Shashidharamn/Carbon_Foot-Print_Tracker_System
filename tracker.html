@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Carbon Footprint Tracker — Advanced Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* small helpers for new controls (keeps visual harmony with styles.css) */
+    .controls-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .preset-select, .preset-name { padding:8px;border-radius:8px;border:1px solid #e6eef0;background:#fff }
+    .pending-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+    .pending-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:10px;background:#f7fafc;border:1px solid #eef2f7}
+    .pending-left{display:flex;gap:10px;align-items:center}
+    .muted-small{color:#64748b;font-weight:600;font-size:13px}
+    .action-btn{padding:8px 10px;border-radius:8px;border:0;background:#2c7a7b;color:#fff;font-weight:800;cursor:pointer}
+    .secondary-btn{background:#fff;color:#2c7a7b;border:1px solid rgba(44,122,123,0.12)}
+    .inline-input{width:80px;padding:6px;border-radius:8px;border:1px solid #e6eef0}
+    .tag{font-weight:800;padding:6px 8px;border-radius:8px;background:#f1fdfc;border:1px solid #cfeee9;color:#0f5252}
+    .present-badge{background:#fff3f3;border:1px solid #fed7d7;color:#742a2a;padding:6px;border-radius:8px;font-weight:800}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Carbon Footprint Tracker</h1>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="tracker.html" class="active">Tracker</a>
+      <a href="tips.html">Tips</a>
+      <a href="about.html">About</a>
+      <a href="problems.html">Problems</a>
+
+    </nav>
+  </header>
+
+  <main class="container" style="grid-template-columns: 1fr 420px;">
+    <!-- LEFT: Tracker -->
+    <section class="card" aria-labelledby="trackerTitle">
+      <h2 id="trackerTitle">Log an activity — advanced</h2>
+
+      <!-- Basic inputs -->
+      <label for="electricity">Electricity Usage (kWh)</label>
+      <input id="electricity" class="inline-field" type="number" inputmode="decimal" min="0" step="0.01" placeholder="kWh" />
+
+      <label for="travel">Travel Distance (km)</label>
+      <input id="travel" class="inline-field" type="number" inputmode="decimal" min="0" step="0.1" placeholder="km" />
+
+      <label for="waste">Waste Generated (kg)</label>
+      <input id="waste" class="inline-field" type="number" inputmode="decimal" min="0" step="0.1" placeholder="kg" />
+
+      <label for="food">Meat Servings</label>
+      <input id="food" class="inline-field" type="number" inputmode="numeric" min="0" step="1" placeholder="servings" />
+
+      <div class="controls-row buttons" style="margin-top:10px;">
+        <button id="addPendingBtn" class="action-btn">Add to Pending</button>
+        <button id="calculatePendingBtn" class="action-btn secondary-btn">Calculate Pending</button>
+        <button id="logNowBtn" class="action-btn" style="background:#285e61">Log Now (Present)</button>
+        <button id="clearInputsBtn" class="small">Clear Inputs</button>
+      </div>
+
+      <hr style="margin:12px 0;border:none;border-top:1px solid #eef2f7" />
+
+      <!-- Quick activities -->
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+        <!-- expanded set -->
+        <button class="quick-btn act-quick" data-activity="Walk" data-travel="1">🚶 Walk</button>
+        <button class="quick-btn act-quick" data-activity="Bike" data-travel="2">🚲 Bike</button>
+        <button class="quick-btn act-quick" data-activity="Bus" data-travel="6">🚌 Bus</button>
+        <button class="quick-btn act-quick" data-activity="Car" data-travel="12">🚗 Car</button>
+        <button class="quick-btn act-quick" data-activity="Train" data-travel="25">🚆 Train</button>
+        <button class="quick-btn act-quick" data-activity="Short Flight" data-travel="800">✈️ Short Flight</button>
+        <button class="quick-btn act-quick" data-activity="Long Flight" data-travel="2500">🌍 Long Flight</button>
+        <button class="quick-btn act-quick" data-activity="Meat" data-food="1">🍗 Meal</button>
+        <button class="quick-btn act-quick" data-activity="Veg" data-food="0">🍚 Veg</button>
+        <button class="quick-btn act-quick" data-activity="AC" data-electricity="1.5">❄️ AC (hr)</button>
+        <button class="quick-btn act-quick" data-activity="Laundry" data-electricity="0.8">🧺 Laundry</button>
+      </div>
+
+      <hr style="margin:12px 0;border:none;border-top:1px solid #eef2f7" />
+
+      <!-- Presets section -->
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select id="presetSelect" class="preset-select" aria-label="Presets">
+          <!-- options inserted by JS -->
+        </select>
+        <button id="applyPresetBtn" class="small">Apply Preset</button>
+        <input id="presetName" class="preset-name" placeholder="Preset name (save custom)" />
+        <button id="savePresetBtn" class="small">Save Preset</button>
+        <button id="managePresetsBtn" class="small secondary-btn">Manage Presets</button>
+      </div>
+
+      <!-- Pending list -->
+      <h3 style="margin-top:12px;margin-bottom:8px">Pending Activities</h3>
+      <div id="pendingList" class="pending-list" aria-live="polite"></div>
+
+      <div style="margin-top:12px;">
+        <button id="calculateBtn" class="action-btn">Calculate Total</button>
+        <button id="exportPendingBtn" class="small">Export Pending CSV</button>
+        <button id="clearPendingBtn" class="small danger">Clear Pending</button>
+      </div>
+
+      <!-- Result & breakdown -->
+      <div id="resultArea" style="margin-top:12px;"></div>
+      <div id="breakdownArea" class="breakdown" style="margin-top:8px;"></div>
+      <div id="suggestions" class="suggestions" style="margin-top:10px;"></div>
+    </section>
+
+    <!-- RIGHT: Tools, log & presets manager -->
+    <aside class="card">
+      <h2>Activity Log & Tools</h2>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input id="goalInput" type="number" placeholder="Set monthly goal (kg CO₂)" style="padding:8px;border-radius:8px;border:1px solid #e6eef0" />
+        <button id="setGoalBtn" class="small">Set Goal</button>
+        <button id="exportLogsBtn" class="small">Export CSV</button>
+        <button id="clearLogsBtn" class="small danger">Clear All</button>
+      </div>
+
+      <canvas id="chart" height="100" style="margin-top:12px;"></canvas>
+
+      <ul id="logList" class="log-list" style="margin-top:12px;"></ul>
+
+      <p id="summary" style="margin-top:10px;font-weight:700;"></p>
+      <pre id="weeklyBox" class="weekly-box" style="display:none;"></pre>
+
+      <hr style="margin:12px 0;border:none;border-top:1px solid #eef2f7" />
+
+      <h3 style="margin-bottom:8px">Preset Manager</h3>
+      <div id="presetManager" style="display:none;">
+        <div id="presetItems" style="display:flex;flex-direction:column;gap:8px"></div>
+        <button id="closePresetMgr" class="small">Close</button>
+      </div>
+
+    </aside>
+  </main>
+
+  <footer style="text-align:center;padding:12px;color:#718096">Built with ♻️ — Tracker (Advanced)</footer>
+
+  <script>
+  (function(){
+    // === Elements ===
+    const electricityInput = document.getElementById('electricity');
+    const travelInput = document.getElementById('travel');
+    const wasteInput = document.getElementById('waste');
+    const foodInput = document.getElementById('food');
+    const addPendingBtn = document.getElementById('addPendingBtn');
+    const calculatePendingBtn = document.getElementById('calculatePendingBtn');
+    const logNowBtn = document.getElementById('logNowBtn');
+    const clearInputsBtn = document.getElementById('clearInputsBtn');
+    const pendingListEl = document.getElementById('pendingList');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const exportPendingBtn = document.getElementById('exportPendingBtn');
+    const clearPendingBtn = document.getElementById('clearPendingBtn');
+    const resultArea = document.getElementById('resultArea');
+    const breakdownArea = document.getElementById('breakdownArea');
+    const suggestionsDiv = document.getElementById('suggestions');
+
+    const quickBtns = document.querySelectorAll('.act-quick');
+    const presetSelect = document.getElementById('presetSelect');
+    const applyPresetBtn = document.getElementById('applyPresetBtn');
+    const presetNameInput = document.getElementById('presetName');
+    const savePresetBtn = document.getElementById('savePresetBtn');
+    const managePresetsBtn = document.getElementById('managePresetsBtn');
+
+    const logList = document.getElementById('logList');
+    const exportLogsBtn = document.getElementById('exportLogsBtn');
+    const clearLogsBtn = document.getElementById('clearLogsBtn');
+    const setGoalBtn = document.getElementById('setGoalBtn');
+    const goalInput = document.getElementById('goalInput');
+    const summaryP = document.getElementById('summary');
+    const weeklyBox = document.getElementById('weeklyBox');
+    const chartCanvas = document.getElementById('chart');
+
+    // emission factors
+    const elecFactor = 0.85, travelFactor = 0.21, wasteFactor = 0.45, foodFactor = 2.5;
+
+    // state
+    let logs = JSON.parse(localStorage.getItem('carbonLogs') || '[]'); // newest first
+    let pending = JSON.parse(localStorage.getItem('pendingActivities') || '[]'); // array of small activity objects
+    let presets = JSON.parse(localStorage.getItem('userPresets') || '[]');
+    let monthlyGoal = parseFloat(localStorage.getItem('monthlyGoal') || '0') || null;
+
+    // helpers
+    const fmt = n => Number(n).toFixed(2);
+    function nowStr(){ return new Date().toLocaleString(); }
+    function saveAll(){ localStorage.setItem('carbonLogs', JSON.stringify(logs)); localStorage.setItem('pendingActivities', JSON.stringify(pending)); localStorage.setItem('userPresets', JSON.stringify(presets)); if(monthlyGoal) localStorage.setItem('monthlyGoal', monthlyGoal); }
+
+    // --- preset defaults ---
+    const builtinPresets = [
+      {name:'Daily Commute', electricity:0, travel:20, waste:0, food:0},
+      {name:'Short Flight', electricity:0, travel:800, waste:0, food:0},
+      {name:'Work From Home (day)', electricity:6, travel:0, waste:0, food:0},
+      {name:'Grocery Trip', electricity:0, travel:8, waste:0, food:0}
+    ];
+
+    function ensurePresets(){
+      // ensure select contains builtin + user
+      const all = [...builtinPresets, ...presets];
+      presetSelect.innerHTML = '';
+      all.forEach((p, i)=>{
+        const opt = document.createElement('option');
+        opt.value = i; opt.textContent = p.name;
+        presetSelect.appendChild(opt);
+      });
+    }
+
+    // --- pending rendering ---
+    function renderPending(){
+      pendingListEl.innerHTML = '';
+      if(!pending.length){
+        pendingListEl.innerHTML = '<div style="color:#64748b;font-weight:700">No pending activities — add using quick buttons or inputs.</div>';
+        saveAll();
+        return;
+      }
+      pending.forEach((it, idx)=>{
+        const div = document.createElement('div');
+        div.className = 'pending-item';
+        div.innerHTML = `
+          <div class="pending-left">
+            <div class="tag">${it.activity || 'Custom'}</div>
+            <div style="display:flex;flex-direction:column">
+              <div class="muted-small">${it.desc || ''}</div>
+              <div style="font-weight:900">${fmt(it.total)} kg CO₂</div>
+            </div>
+          </div>
+        `;
+        const right = document.createElement('div');
+        right.style.display='flex'; right.style.gap='8px'; right.style.alignItems='center';
+        const removeBtn = document.createElement('button'); removeBtn.className='small'; removeBtn.textContent='Remove';
+        removeBtn.addEventListener('click', ()=>{
+          pending.splice(idx,1); saveAll(); renderPending();
+        });
+        right.appendChild(removeBtn);
+        div.appendChild(right);
+        pendingListEl.appendChild(div);
+      });
+      saveAll();
+    }
+
+    // compute carbon for one activity item (object with numeric fields)
+    function computeActivityCarbon(a){
+      const elecC = (a.electricity||0)*elecFactor;
+      const travelC = (a.travel||0)*travelFactor;
+      const wasteC = (a.waste||0)*wasteFactor;
+      const foodC = (a.food||0)*foodFactor;
+      const total = elecC + travelC + wasteC + foodC;
+      return {elecC, travelC, wasteC, foodC, total};
+    }
+
+    // get values from inputs
+    function readInputs(){
+      return {
+        electricity: parseFloat(electricityInput.value) || 0,
+        travel: parseFloat(travelInput.value) || 0,
+        waste: parseFloat(wasteInput.value) || 0,
+        food: parseFloat(foodInput.value) || 0
+      };
+    }
+
+    // add pending from current inputs
+    addPendingBtn.addEventListener('click', ()=>{
+      const vals = readInputs();
+      if(vals.electricity===0 && vals.travel===0 && vals.waste===0 && vals.food===0){
+        alert('Enter at least one value to add.');
+        return;
+      }
+      const c = computeActivityCarbon(vals);
+      const desc = `e:${vals.electricity} t:${vals.travel} w:${vals.waste} f:${vals.food}`;
+      pending.unshift({ activity: 'Custom', electricity:vals.electricity, travel:vals.travel, waste:vals.waste, food:vals.food, total: fmt(c.total), desc });
+      saveAll(); renderPending();
+      // clear inputs for quick flow
+      electricityInput.value = travelInput.value = wasteInput.value = foodInput.value = '';
+    });
+
+    // calculate pending total and display
+    calculatePendingBtn.addEventListener('click', ()=>{
+      if(!pending.length){ alert('No pending items. Add some first.'); return; }
+      const totals = pending.reduce((s,p)=> s + Number(p.total), 0);
+      // breakdown sum of components:
+      let elec=0, tr=0, wa=0, fo=0;
+      pending.forEach(p=>{ elec += (Number(p.electricity)||0); tr += (Number(p.travel)||0); wa += (Number(p.waste)||0); fo += (Number(p.food)||0); });
+      const comp = computeActivityCarbon({electricity:elec, travel:tr, waste:wa, food:fo});
+      renderResult(comp.total, comp.elecC, comp.travelC, comp.wasteC, comp.foodC);
+    });
+
+    // "Log Now" — record pending as a single entry (or single input) with present flag
+    logNowBtn.addEventListener('click', ()=>{
+      if(!pending.length){
+        // if no pending, use current inputs as one entry
+        const vals = readInputs();
+        if(vals.electricity===0 && vals.travel===0 && vals.waste===0 && vals.food===0){
+          alert('No pending activities and inputs are empty.');
+          return;
+        }
+        const c = computeActivityCarbon(vals);
+        logs.unshift({ date: nowStr(), electricity: vals.electricity, travel: vals.travel, waste: vals.waste, food: vals.food, total: fmt(c.total), note: 'Present activity' });
+      } else {
+        // combine pending into a single log entry
+        const total = pending.reduce((s,p)=> s + Number(p.total), 0);
+        // combine numeric fields
+        const elec = pending.reduce((s,p)=> s + (Number(p.electricity)||0), 0);
+        const tr = pending.reduce((s,p)=> s + (Number(p.travel)||0), 0);
+        const wa = pending.reduce((s,p)=> s + (Number(p.waste)||0), 0);
+        const fo = pending.reduce((s,p)=> s + (Number(p.food)||0), 0);
+        logs.unshift({ date: nowStr(), electricity: elec, travel: tr, waste: wa, food: fo, total: fmt(total), note:'Present combined' });
+        // clear pending automatically after logging present to avoid duplicates
+        pending = []; saveAll(); renderPending();
+      }
+      saveAll(); updateLogUI(); renderChart(); renderSummary();
+      showToast('Logged present activity');
+    });
+
+    // clear inputs
+    clearInputsBtn.addEventListener('click', ()=>{ electricityInput.value=travelInput.value=wasteInput.value=foodInput.value=''; });
+
+    // quick buttons add a pending item using data- attributes
+    quickBtns.forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const act = b.dataset.activity || 'Quick';
+        const elec = parseFloat(b.dataset.electricity || 0);
+        const travel = parseFloat(b.dataset.travel || 0);
+        const waste = parseFloat(b.dataset.waste || 0);
+        const food = parseFloat(b.dataset.food || 0);
+        const comp = computeActivityCarbon({electricity:elec, travel:travel, waste:waste, food:food});
+        const desc = `${act} — auto`;
+        pending.unshift({ activity: act, electricity: elec, travel, waste, food, total: fmt(comp.total), desc });
+        saveAll(); renderPending();
+      });
+    });
+
+    // Calculate currently visible inputs (single entry) and store as normal log (Calculate Total)
+    calculateBtn.addEventListener('click', ()=>{
+      // if there are pending items, calculate them (user may prefer that)
+      if(pending.length){
+        // combine and log as one entry
+        if(!confirm('Pending items exist. Do you want to log them as a single combined entry?')) return;
+        const total = pending.reduce((s,p)=> s + Number(p.total), 0);
+        const elec = pending.reduce((s,p)=> s + (Number(p.electricity)||0), 0);
+        const tr = pending.reduce((s,p)=> s + (Number(p.travel)||0), 0);
+        const wa = pending.reduce((s,p)=> s + (Number(p.waste)||0), 0);
+        const fo = pending.reduce((s,p)=> s + (Number(p.food)||0), 0);
+        logs.unshift({ date: nowStr(), electricity: elec, travel: tr, waste: wa, food: fo, total: fmt(total) });
+        pending = []; saveAll(); renderPending(); updateLogUI(); renderChart(); renderSummary();
+        showToast('Logged combined pending as entry');
+        return;
+      }
+      // otherwise log single inputs
+      const vals = readInputs();
+      if(vals.electricity===0 && vals.travel===0 && vals.waste===0 && vals.food===0){
+        alert('Enter at least one activity or add a pending item.');
+        return;
+      }
+      const c = computeActivityCarbon(vals);
+      renderResult(c.total, c.elecC, c.travelC, c.wasteC, c.foodC);
+      logs.unshift({ date: nowStr(), electricity: vals.electricity, travel: vals.travel, waste: vals.waste, food: vals.food, total: fmt(c.total) });
+      saveAll(); updateLogUI(); renderChart(); renderSummary();
+      electricityInput.value = travelInput.value = wasteInput.value = foodInput.value = '';
+      showToast('Entry logged');
+    });
+
+    // export pending CSV
+    exportPendingBtn.addEventListener('click', ()=>{
+      if(!pending.length){ alert('No pending items to export'); return; }
+      let csv = 'date,activity,elec_kWh,travel_km,waste_kg,food_servings,total_kgCO2\\n';
+      const now = new Date().toLocaleString();
+      pending.slice().reverse().forEach(p=>{
+        csv += `"${now}","${(p.activity||'')}",${p.electricity||0},${p.travel||0},${p.waste||0},${p.food||0},${p.total}\\n`;
+      });
+      const blob = new Blob([csv], {type:'text/csv'}); const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='pending_activities.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    clearPendingBtn.addEventListener('click', ()=>{ if(!confirm('Clear all pending activities?')) return; pending=[]; saveAll(); renderPending(); });
+
+    // --- Preset logic ---
+    function applyPresetByIndex(i){
+      const all = [...builtinPresets, ...presets];
+      const p = all[i];
+      if(!p) return;
+      // apply as inputs (populate fields)
+      electricityInput.value = p.electricity || '';
+      travelInput.value = p.travel || '';
+      wasteInput.value = p.waste || '';
+      foodInput.value = p.food || '';
+    }
+    applyPresetBtn.addEventListener('click', ()=>{
+      const idx = parseInt(presetSelect.value,10);
+      applyPresetByIndex(idx);
+    });
+
+    // save custom preset
+    savePresetBtn.addEventListener('click', ()=>{
+      const name = (presetNameInput.value || '').trim();
+      if(!name) return alert('Enter a preset name');
+      const vals = readInputs();
+      presets.unshift({ name, electricity: vals.electricity||0, travel: vals.travel||0, waste: vals.waste||0, food: vals.food||0 });
+      presetNameInput.value='';
+      saveAll(); ensurePresets();
+      showToast('Saved preset');
+    });
+
+    // manage presets (simple UI)
+    managePresetsBtn.addEventListener('click', ()=>{
+      const mgr = document.getElementById('presetManager');
+      const presetItems = document.getElementById('presetItems');
+      presetItems.innerHTML = '';
+      // combine builtin + custom
+      const all = [...builtinPresets, ...presets];
+      all.forEach((p, i)=>{
+        const row = document.createElement('div'); row.style.display='flex'; row.style.justifyContent='space-between'; row.style.alignItems='center';
+        row.innerHTML = `<div style="font-weight:800">${p.name}</div>`;
+        const actions = document.createElement('div');
+        const useBtn = document.createElement('button'); useBtn.className='small'; useBtn.textContent='Use';
+        useBtn.addEventListener('click', ()=>{ applyPresetByIndex(i); mgr.style.display='none'; });
+        actions.appendChild(useBtn);
+        if(i >= builtinPresets.length){ // allow delete of user presets only
+          const del = document.createElement('button'); del.className='small danger'; del.textContent='Delete';
+          del.addEventListener('click', ()=>{
+            const idx = i - builtinPresets.length;
+            presets.splice(idx,1); saveAll(); ensurePresets(); row.remove();
+          });
+          actions.appendChild(del);
+        }
+        row.appendChild(actions);
+        presetItems.appendChild(row);
+      });
+      mgr.style.display='block';
+    });
+    document.getElementById('closePresetMgr').addEventListener('click', ()=>{ document.getElementById('presetManager').style.display='none'; });
+
+    // --- Log list UI & helpers ---
+    function updateLogUI(){
+      logList.innerHTML = '';
+      logs.forEach((l, idx)=>{
+        const li = document.createElement('li'); li.className='log-item';
+        const left = document.createElement('div'); left.className='log-left';
+        left.innerHTML = `<div class="log-time">${new Date(l.date).toLocaleDateString()}</div><div class="log-time" style="font-size:12px;color:#788">${new Date(l.date).toLocaleTimeString()}</div>`;
+        const right = document.createElement('div'); right.style.display='flex'; right.style.gap='8px'; right.style.alignItems='center';
+        const total = document.createElement('div'); total.className='log-total'; total.textContent = `${fmt(l.total)} kg`;
+        const del = document.createElement('button'); del.className='small-del'; del.textContent='Delete';
+        del.addEventListener('click', ()=>{
+          if(!confirm('Delete this entry?')) return;
+          logs.splice(idx,1); saveAll(); updateLogUI(); renderChart(); renderSummary();
+        });
+        right.appendChild(total); right.appendChild(del);
+        li.appendChild(left); li.appendChild(right);
+        logList.appendChild(li);
+      });
+      if(!logs.length) logList.innerHTML = '<div style="color:#4a5568;padding:12px">No entries yet.</div>';
+    }
+
+    // --- chart & summary (reusing earlier simple sparkline and summary) ---
+    function renderChart(){
+      const ctx = chartCanvas.getContext('2d');
+      const width = chartCanvas.clientWidth || 300, height = chartCanvas.height || 100;
+      chartCanvas.width = width; chartCanvas.height = height;
+      ctx.clearRect(0,0,width,height);
+      if(!logs.length) return;
+      const recent = logs.slice(0,10).map(l=>Number(l.total)).reverse();
+      const max = Math.max(...recent), min = Math.min(...recent);
+      ctx.beginPath();
+      recent.forEach((v,i)=>{
+        const x = (i/(recent.length-1))*(width-20)+10;
+        const y = height - ((v-min)/(max-min||1))*(height-20)-10;
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.strokeStyle = '#2c7a7b'; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    function renderSummary(){
+      const totalAll = logs.reduce((s,l)=>s+Number(l.total),0);
+      const avg = logs.length ? (totalAll/logs.length) : 0;
+      let text = `Entries: ${logs.length} • Total: ${fmt(totalAll)} kg • Avg per entry: ${fmt(avg)} kg`;
+      if(monthlyGoal){ const remain = monthlyGoal - totalAll; text += ` • Goal: ${fmt(monthlyGoal)} kg (${remain>=0? fmt(remain)+' left': fmt(Math.abs(remain))+' kg over'})`; }
+      summaryP.textContent = text;
+
+      // weekly box
+      const slice = logs.slice(0,7);
+      if(!slice.length){ weeklyBox.style.display='none'; return; }
+      const totals = slice.map(s=>Number(s.total)); const total = totals.reduce((a,b)=>a+b,0); const avg7 = total / slice.length;
+      const best = slice.reduce((a,b)=> Number(a.total) <= Number(b.total) ? a : b);
+      const worst = slice.reduce((a,b)=> Number(a.total) >= Number(b.total) ? a : b);
+      weeklyBox.textContent = `📊 Week (${slice.length}d)
+⭐ Total: ${fmt(total)} kg
+📉 Avg/day: ${fmt(avg7)} kg
+🏆 Best: ${new Date(best.date).toLocaleDateString()} • ${fmt(best.total)} kg
+😕 Worst: ${new Date(worst.date).toLocaleDateString()} • ${fmt(worst.total)} kg`;
+      weeklyBox.style.display='block';
+    }
+
+    // --- export logs csv ---
+    function exportLogsCSV(){
+      if(!logs.length){ alert('No logs to export'); return; }
+      let csv = 'date,electricity_kWh,travel_km,waste_kg,food_servings,total_kgCO2,note\\n';
+      logs.slice().reverse().forEach(l=>{ csv += `"${l.date}",${l.electricity||0},${l.travel||0},${l.waste||0},${l.food||0},${l.total},"${(l.note||'')}"\\n`; });
+      const blob = new Blob([csv], {type:'text/csv'}); const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='carbon_logs.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    // set goal
+    setGoalBtn.addEventListener('click', ()=>{
+      const v = parseFloat(goalInput.value);
+      if(isNaN(v) || v<=0){ alert('Enter valid goal'); return; }
+      monthlyGoal = v; localStorage.setItem('monthlyGoal', monthlyGoal); renderSummary(); alert('Goal saved'); goalInput.value='';
+    });
+
+    exportLogsBtn.addEventListener('click', exportLogsCSV);
+    clearLogsBtn.addEventListener('click', ()=>{
+      if(!confirm('Clear all logs?')) return; logs=[]; saveAll(); updateLogUI(); renderChart(); renderSummary();
+    });
+
+    // --- small toast helper ---
+    function showToast(text, timeout = 1600){
+      const t = document.createElement('div'); t.textContent = text;
+      t.style.position='fixed'; t.style.right='18px'; t.style.bottom='18px'; t.style.background='#0f5252'; t.style.color='white'; t.style.padding='10px 12px'; t.style.borderRadius='10px'; t.style.zIndex=9999;
+      document.body.appendChild(t); setTimeout(()=>{ t.style.transition='opacity .6s'; t.style.opacity=0; setTimeout(()=>t.remove(),700); }, timeout);
+    }
+
+    // --- init UI ---
+    ensurePresets();
+    renderPending();
+    updateLogUI(); renderChart(); renderSummary();
+
+    // periodic refresh for cross-page updates
+    setInterval(()=>{ renderChart(); renderSummary(); updateLogUI(); }, 1200);
+
+    // expose computeResult rendering
+    function renderResult(total, elecC, travelC, wasteC, foodC){
+      resultArea.innerHTML = `
+        <div class="result-card" role="status">
+          <div class="result-left">
+            <div class="result-band ${ total < 3 ? 'low' : (total < 7 ? 'med' : 'high') }">${ total < 3 ? '🟢 Low' : (total < 7 ? '🟡 Medium' : '🔴 High') }</div>
+            <div class="result-value">${fmt(total)} <small style="font-weight:700;color:#456">kg CO₂</small></div>
+          </div>
+          <div style="flex:1">
+            <div class="breakdown">
+              <div class="chip">⚡ ${fmt(elecC)} (Electricity)</div>
+              <div class="chip">🚗 ${fmt(travelC)} (Travel)</div>
+              <div class="chip">🗑 ${fmt(wasteC)} (Waste)</div>
+              <div class="chip">🍗 ${fmt(foodC)} (Food)</div>
+            </div>
+          </div>
+        </div>
+      `;
+      // suggestions
+      const parts = [
+        {k:'Electricity', v:elecC, tip:'Switch to LED, reduce standby.'},
+        {k:'Travel', v:travelC, tip:'Try public transport or carpool.'},
+        {k:'Waste', v:wasteC, tip:'Compost and recycle.'},
+        {k:'Food', v:foodC, tip:'Reduce meat servings.'}
+      ].sort((a,b)=>b.v-a.v);
+      const top = parts[0];
+      suggestionsDiv.innerHTML = `<strong>Top contributor:</strong> ${top.k} (${fmt(top.v)} kg CO₂).<br>${top.tip}`;
+    }
+
+    // convenience: ensure preset UI stays up to date
+    ensurePresets();
+
+    // restore pending and presets when storage changed externally (multi-tab)
+    window.addEventListener('storage', (e)=>{
+      if(e.key === 'pendingActivities'){ pending = JSON.parse(localStorage.getItem('pendingActivities')||'[]'); renderPending(); }
+      if(e.key === 'userPresets'){ presets = JSON.parse(localStorage.getItem('userPresets')||'[]'); ensurePresets(); }
+      if(e.key === 'carbonLogs'){ logs = JSON.parse(localStorage.getItem('carbonLogs')||'[]'); updateLogUI(); renderChart(); renderSummary(); }
+    });
+
+  })();
+  </script>
+</body>
+</html>
